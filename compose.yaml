@@ -1,0 +1,9 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: deploy/server.Dockerfile
+    ports:
+      - "5555:5555/tcp"
+    restart: unless-stopped
+    stop_grace_period: 30s

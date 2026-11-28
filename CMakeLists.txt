@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.25)
+
+project(blockcraft LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+option(BUILD_CLIENT "Build the game client" ON)
+option(BUILD_SERVER "Build the game server" ON)
+
+if(BUILD_SERVER)
+    add_subdirectory(server)
+endif()
+
+if(BUILD_CLIENT)
+    add_subdirectory(client)
+endif()
