@@ -1,3 +1,4 @@
+# Setup project dependencies
 include(FetchContent)
 
 find_package(cppzmq CONFIG REQUIRED)
@@ -46,7 +47,13 @@ glad_add_library(glad_gl_core_46
 
 set(GLAD_GL "${CMAKE_CURRENT_BINARY_DIR}/generated/include/glad/gl.h")
 
-add_executable(game_client main.cpp)
+add_executable(game_client
+    src/shader_program.cpp
+    src/window.cpp
+    main.cpp
+)
+
+target_include_directories(game_client PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
 target_link_libraries(game_client PRIVATE cppzmq glfw glm::glm OpenGL::GL glad_gl_core_46)
 
