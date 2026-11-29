@@ -4,6 +4,7 @@ project(blockcraft LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 
 option(BUILD_CLIENT "Build the game client" ON)
 option(BUILD_SERVER "Build the game server" ON)

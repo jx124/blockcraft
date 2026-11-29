@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 388" role="img" aria-labelledby="title desc">
+  <title id="title">Blockcraft client and server component hierarchy</title>
+  <desc id="desc">Client and server game managers sit above the systems they coordinate. Data components sit below those systems. The network adapters connect directly.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#526783"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #172b45; }
+    .heading { font-size: 18px; font-weight: 700; }
+    .manager { font-size: 16px; font-weight: 700; fill: #fff; }
+    .section { font-size: 14px; font-weight: 700; }
+    .label { font-size: 13px; }
+    .arrow { stroke: #526783; stroke-width: 1.5; marker-end: url(#arrow); }
+  </style>
+  <rect width="1080" height="388" rx="16" fill="#f1f5f9"/>
+  <g aria-label="Client">
+  <rect x="20" y="16" width="470" height="356" rx="12" fill="#fff" stroke="#cbd5e1"/>
+  <text x="36" y="44" class="heading" text-anchor="start">Client</text>
+  <rect x="36" y="56" width="438" height="36" rx="8" fill="#175b83" stroke="none"/>
+  <text x="255" y="79" class="manager" text-anchor="middle">Client game manager</text>
+  <path class="arrow" d="M255 96 V117"/>
+  <rect x="28" y="122" width="454" height="119" rx="8" fill="#eaf5fb" stroke="#cbd5e1"/>
+  <text x="36" y="146" class="section" text-anchor="start">Systems</text>
+  <rect x="36" y="156" width="214" height="29" rx="5" fill="#fff" stroke="#cbd5e1"/>
+  <text x="143" y="175" class="label" text-anchor="middle">Input and prediction</text>
+  <rect x="260" y="156" width="214" height="29" rx="5" fill="#fff" stroke="#cbd5e1"/>
+  <text x="367" y="175" class="label" text-anchor="middle">Rendering and interpolation</text>
+  <rect x="36" y="193" width="438" height="32" rx="5" fill="#fff" stroke="#175b83"/>
+  <text x="255" y="214" class="label" text-anchor="middle">Client network adapter</text>
+  <path class="arrow" d="M255 246 V274"/>
+  <rect x="28" y="279" width="454" height="76" rx="8" fill="#eaf5fb" stroke="#cbd5e1"/>
+  <text x="36" y="304" class="section" text-anchor="start">Data components</text>
+  <rect x="36" y="311" width="214" height="29" rx="5" fill="#fff" stroke="#cbd5e1"/>
+  <text x="143" y="330" class="label" text-anchor="middle">Pending input buffer</text>
+  <rect x="260" y="311" width="214" height="29" rx="5" fill="#fff" stroke="#cbd5e1"/>
+  <text x="367" y="330" class="label" text-anchor="middle">Local world view</text>
+  </g>
+  <g aria-label="Authoritative server">
+  <rect x="590" y="16" width="470" height="356" rx="12" fill="#fff" stroke="#cbd5e1"/>
+  <text x="606" y="44" class="heading" text-anchor="start">Authoritative server</text>
+  <rect x="606" y="56" width="438" height="36" rx="8" fill="#34548a" stroke="none"/>
+  <text x="825" y="79" class="manager" text-anchor="middle">Server game manager</text>
+  <path class="arrow" d="M825 96 V117"/>
+  <rect x="598" y="122" width="454" height="119" rx="8" fill="#edf2fc" stroke="#cbd5e1"/>
+  <text x="606" y="146" class="section" text-anchor="start">Systems</text>
+  <rect x="606" y="156" width="214" height="29" rx="5" fill="#fff" stroke="#cbd5e1"/>
+  <text x="713" y="175" class="label" text-anchor="middle">World simulation</text>
+  <rect x="830" y="156" width="214" height="29" rx="5" fill="#fff" stroke="#cbd5e1"/>
+  <text x="937" y="175" class="label" text-anchor="middle">Snapshot publishing</text>
+  <rect x="606" y="193" width="438" height="32" rx="5" fill="#fff" stroke="#34548a"/>
+  <text x="825" y="214" class="label" text-anchor="middle">Server network adapter</text>
+  <path class="arrow" d="M825 246 V274"/>
+  <rect x="598" y="279" width="454" height="76" rx="8" fill="#edf2fc" stroke="#cbd5e1"/>
+  <text x="606" y="304" class="section" text-anchor="start">Data components</text>
+  <rect x="606" y="311" width="214" height="29" rx="5" fill="#fff" stroke="#cbd5e1"/>
+  <text x="713" y="330" class="label" text-anchor="middle">Pending commands</text>
+  <rect x="830" y="311" width="214" height="29" rx="5" fill="#fff" stroke="#cbd5e1"/>
+  <text x="937" y="330" class="label" text-anchor="middle">Authoritative world state</text>
+  </g>
+  <path class="arrow" d="M479 209 H601" marker-start="url(#arrow)"/>
+  <text x="540" y="197" class="label" text-anchor="middle">Network</text>
+</svg>
