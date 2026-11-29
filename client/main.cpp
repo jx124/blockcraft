@@ -1,9 +1,17 @@
 #include "zmq.hpp"
 
+#define GLAD_GL_IMPLEMENTATION
+#include "glad/gl.h"
+#include "GLFW/glfw3.h"
+
 #include <cstring>
 #include <iostream>
 
 int main() {
+    if (!glfwInit()) {
+        throw std::runtime_error("Cannot initialize GLFW");
+    }
+
     zmq::context_t context(1);
     zmq::socket_t socket(context, zmq::socket_type::req);
 
@@ -26,5 +34,4 @@ int main() {
             std::cout << "Received nothing" << std::endl;
         }
     }
-
 }

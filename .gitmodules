@@ -1,0 +1,5 @@
+[submodule "client/external/glad"]
+	path = client/external/glad
+	url = https://github.com/Dav1dde/glad
+	branch = glad2
+	shallow = true
