@@ -4,8 +4,8 @@
 #include <stdexcept>
 #include <utility>
 
-Window::Window(int width, int height, std::string title)
-        : width(width), height(height), title(std::move(title)) {
+Window::Window(int width, int height, std::string title, InputManager& input)
+        : width(width), height(height), title(std::move(title)), input(input) {
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
@@ -19,8 +19,15 @@ Window::Window(int width, int height, std::string title)
     if (window_ptr == nullptr) {
         throw std::runtime_error("Failed to create GLFW window");
     }
+
     glfwMakeContextCurrent(window_ptr);
+    glfwSetWindowUserPointer(window_ptr, this);
+
     glfwSetFramebufferSizeCallback(window_ptr, framebuffer_size_callback);
+    glfwSetKeyCallback(window_ptr, key_callback);
+    glfwSetMouseButtonCallback(window_ptr, mouse_button_callback);
+    glfwSetCursorPosCallback(window_ptr, cursor_position_callback);
+    glfwSetScrollCallback(window_ptr, scroll_callback);
 }
 
 Window::~Window() {
@@ -30,45 +37,46 @@ Window::~Window() {
     }
 }
 
-Window::Window(Window&& other) noexcept {
-    *this = std::move(other);
-}
-
-Window& Window::operator=(Window&& other) noexcept {
-    if (this == &other) {
-        return *this;
-    }
-
-    if (window_ptr != nullptr) {
-        glfwDestroyWindow(window_ptr);
-    }
-
-    window_ptr = std::exchange(other.window_ptr, nullptr);
-    width = other.width;
-    height = other.height;
-    title = std::move(other.title);
-    return *this;
-}
-
 bool Window::should_close() {
     return glfwWindowShouldClose(window_ptr);
 }
 
-void Window::process_input() {
-    Window::process_input(window_ptr);
+void Window::poll_events() {
+    glfwPollEvents();
 }
 
 void Window::swap_buffers() {
     glfwSwapBuffers(window_ptr);
 }
 
-
 void Window::framebuffer_size_callback(GLFWwindow* /*window*/, int width, int height) {
     glViewport(0, 0, width, height);
 }
 
-void Window::process_input(GLFWwindow *window) {
-    if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
-        glfwSetWindowShouldClose(window, true);
+void Window::key_callback(GLFWwindow* window, int key, int /*scancode*/, int action, int /*mods*/) {
+    Window* window_ptr = static_cast<Window*>(glfwGetWindowUserPointer(window));
+    if (window_ptr != nullptr) {
+        window_ptr->input.on_key(key, action);
+    }
 }
 
+void Window::mouse_button_callback(GLFWwindow* window, int button, int action, int /*mods*/) {
+    Window* window_ptr = static_cast<Window*>(glfwGetWindowUserPointer(window));
+    if (window_ptr != nullptr) {
+        window_ptr->input.on_button(button, action);
+    }
+}
+
+void Window::cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
+    Window* window_ptr = static_cast<Window*>(glfwGetWindowUserPointer(window));
+    if (window_ptr != nullptr) {
+        window_ptr->input.on_cursor(xpos, ypos);
+    }
+}
+
+void Window::scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
+    Window* window_ptr = static_cast<Window*>(glfwGetWindowUserPointer(window));
+    if (window_ptr != nullptr) {
+        window_ptr->input.on_scroll(xoffset, yoffset);
+    }
+}

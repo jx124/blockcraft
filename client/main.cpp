@@ -4,6 +4,7 @@
 #include "glad/gl.h"
 #include "GLFW/glfw3.h"
 
+#include "managers/input_manager.hpp"
 #include "shader_program.hpp"
 #include "window.hpp"
 
@@ -26,7 +27,9 @@ int main() {
         return -1;
     }
 
-    Window window(SCR_WIDTH, SCR_HEIGHT, "Blockcraft Client");
+    InputManager input;
+
+    Window window(SCR_WIDTH, SCR_HEIGHT, "Blockcraft Client", input);
 
     if (!gladLoadGL(glfwGetProcAddress)) {
         std::cerr << "Cannot initialize GLAD" << std::endl;;
@@ -71,18 +74,17 @@ int main() {
     glBindVertexArray(0); 
 
     while (!window.should_close()) {
-        window.process_input();
+        input.begin_frame();
+        window.poll_events();
 
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        //glUseProgram(shaderProgram);
         glUseProgram(shader_program.id());
         glBindVertexArray(VAO); // seeing as we only have a single VAO there's no need to bind it every time, but we'll do so to keep things a bit more organized
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
  
         window.swap_buffers();
-        glfwPollEvents();
     }
 
     glDeleteVertexArrays(1, &VAO);

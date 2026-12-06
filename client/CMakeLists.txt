@@ -50,6 +50,7 @@ set(GLAD_GL "${CMAKE_CURRENT_BINARY_DIR}/generated/include/glad/gl.h")
 add_executable(game_client
     src/shader_program.cpp
     src/window.cpp
+    src/managers/input_manager.cpp
     main.cpp
 )
 
