@@ -1,10 +1,9 @@
-#include "zmq.hpp"
-
 #define GLAD_GL_IMPLEMENTATION
 #include "glad/gl.h"
 #include "GLFW/glfw3.h"
 
 #include "managers/input_manager.hpp"
+#include "managers/client_network_manager.hpp"
 #include "shader_program.hpp"
 #include "window.hpp"
 
@@ -35,6 +34,9 @@ int main() {
         std::cerr << "Cannot initialize GLAD" << std::endl;;
         return -1;
     }
+
+    ClientNetworkManager network;
+    network.connect("tcp://localhost:5555");
 
     ShaderProgram shader_program("data/shaders/vertex.glsl", "data/shaders/fragment.glsl");
 
@@ -76,6 +78,10 @@ int main() {
     while (!window.should_close()) {
         input.begin_frame();
         window.poll_events();
+        if (input.get_key(GLFW_KEY_Q).held) {
+            network.enqueue("Q");
+        }
+        network.poll();
 
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
@@ -92,27 +98,4 @@ int main() {
     glDeleteBuffers(1, &EBO);
 
     return 0;
-
-    //zmq::context_t context(1);
-    //zmq::socket_t socket(context, zmq::socket_type::req);
-
-    //std::cout << "Connecting to hello world server..." << std::endl;
-    //socket.connect("tcp://localhost:5555");
-
-    //// send 10 requests, waiting each time for a response
-    //for (int i = 0; i < 10; i++) {
-    //    zmq::message_t request(5);
-    //    std::memcpy(request.data(), "hello", 5);
-    //    std::cout << "Sending hello " << i << "..." << std::endl;
-    //    socket.send(request, zmq::send_flags::none);
-
-    //    // get reply
-    //    zmq::message_t reply;
-    //    auto result = socket.recv(reply, zmq::recv_flags::none);
-    //    if (result.value_or(0) != 0) {
-    //        std::cout << "Received world " << i << std::endl;
-    //    } else {
-    //        std::cout << "Received nothing" << std::endl;
-    //    }
-    //}
 }
