@@ -48,14 +48,22 @@ glad_add_library(glad_gl_core_46
 set(GLAD_GL "${CMAKE_CURRENT_BINARY_DIR}/generated/include/glad/gl.h")
 
 add_executable(game_client
-    src/shader_program.cpp
     src/window.cpp
+    src/graphics/mesh.cpp
+    src/graphics/render_queue.cpp
+    src/graphics/renderer.cpp
+    src/graphics/shader.cpp
+    src/graphics/texture.cpp
     src/managers/client_network_manager.cpp
     src/managers/input_manager.cpp
+    src/managers/resource_manager.cpp
     main.cpp
 )
 
 target_include_directories(game_client PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_include_directories(game_client SYSTEM PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/external/stb"
+)
 
 target_link_libraries(game_client PRIVATE cppzmq glfw glm::glm OpenGL::GL glad_gl_core_46)
 
