@@ -4,14 +4,17 @@
 
 #include <glm/ext/matrix_transform.hpp>
 
+#include "imgui.h"
+#include "imgui_impl_glfw.h"
+#include "imgui_impl_opengl3.h"
+
+#include "blockcraft/log.hpp"
 #include "graphics/mesh.hpp"
 #include "graphics/shader.hpp"
 #include "graphics/renderer.hpp"
+#include "graphics/window.hpp"
 #include "managers/input_manager.hpp"
 #include "managers/client_network_manager.hpp"
-#include "window.hpp"
-
-#include <iostream>
 
 // settings
 const unsigned int SCR_WIDTH = 800;
@@ -20,13 +23,13 @@ const unsigned int SCR_HEIGHT = 600;
 int main() {
     struct GLFWLifetime {
         ~GLFWLifetime() {
-            std::cout << "Destroying GLFW context" << std::endl;
+            LOG_DEBUG("Destroying GLFW context");
             glfwTerminate();
         }
     } glfw_lifetime;
 
     if (!glfwInit()) {
-        std::cerr << "Cannot initialize GLFW" << std::endl;;
+        LOG_ERROR("Cannot initialize GLFW");
         return -1;
     }
 
@@ -34,8 +37,20 @@ int main() {
 
     Window window(SCR_WIDTH, SCR_HEIGHT, "Blockcraft Client", input);
 
+    // Setup Dear ImGui context
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO();
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
+    io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;         // IF using Docking Branch
+
+    // Setup Platform/Renderer backends
+    ImGui_ImplGlfw_InitForOpenGL(window.get_handle(), true);          // Second param install_callback=true will install GLFW callbacks and chain to existing ones.
+    ImGui_ImplOpenGL3_Init();
+
     if (!gladLoadGL(glfwGetProcAddress)) {
-        std::cerr << "Cannot initialize GLAD" << std::endl;;
+        LOG_ERROR("Cannot initialize GLAD");
         return -1;
     }
 
@@ -73,6 +88,12 @@ int main() {
         }
         network.poll();
 
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+        ImGui::DockSpaceOverViewport(0, nullptr, ImGuiDockNodeFlags_PassthruCentralNode);
+        ImGui::ShowDemoWindow(); // Show demo window! :)
+
         renderer.begin_frame(camera);
         renderer.submit({
             mesh,
@@ -81,7 +102,14 @@ int main() {
         });
         renderer.end_frame();
 
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
         window.swap_buffers();
     }
+
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
     return 0;
 }

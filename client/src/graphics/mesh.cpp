@@ -1,6 +1,7 @@
 #include "graphics/mesh.hpp"
 
-#include <iostream>
+#include "blockcraft/log.hpp"
+
 #include <utility>
 
 Mesh::Mesh(const MeshData& data)
@@ -53,7 +54,7 @@ Mesh::Mesh(const MeshData& data)
 }
 
 Mesh::~Mesh() {
-    std::cout << "Destroying Mesh VAO: " << VAO << ", VBO: " << VBO << ", EBO: " << EBO << std::endl;
+    LOG_DEBUG("Destroying Mesh VAO {}, VBO {}, EBO {}", VAO, VBO, EBO);
     glDeleteVertexArrays(1, &VAO);
     glDeleteBuffers(1, &VBO);
     glDeleteBuffers(1, &EBO);

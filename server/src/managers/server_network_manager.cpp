@@ -1,8 +1,8 @@
 #include "managers/server_network_manager.hpp"
 
-#include "zmq_addon.hpp"
+#include "blockcraft/log.hpp"
 
-#include <iostream>
+#include "zmq_addon.hpp"
 
 ServerNetworkManager::ServerNetworkManager(std::string address)
         : context(1), socket(context, zmq::socket_type::router) {
@@ -11,7 +11,7 @@ ServerNetworkManager::ServerNetworkManager(std::string address)
     socket.bind(address);
 
     pollitem = { socket, 0, ZMQ_POLLIN, 0 };
-    std::cout << "Server started on " << address << std::endl;
+    LOG_INFO("Server started on {}", address);
 }
 
 void ServerNetworkManager::poll() {
@@ -36,9 +36,7 @@ void ServerNetworkManager::poll() {
                 continue;
             }
 
-            std::cout << "Received from "
-                    << frames[0].to_string() << ": "
-                    << frames[1].to_string() << std::endl;
+            LOG_TRACE("Received from {}: {}", frames[0].to_string(), frames[1].to_string());
 
             frames[1] = zmq::message_t("reply " + frames[1].to_string());
 
@@ -50,10 +48,10 @@ void ServerNetworkManager::poll() {
                 );
 
                 if (!sent) {
-                    std::cerr << "Client queue full\n";
+                    LOG_ERROR("Client queue full");
                 }
             } catch (const zmq::error_t& e) {
-                std::cerr << "Send failed: " << e.what() << '\n';
+                LOG_ERROR("Send failed: {}", e.what());
             }
 
             frames.clear();

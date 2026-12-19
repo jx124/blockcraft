@@ -1,7 +1,8 @@
 #include "managers/client_network_manager.hpp"
 
+#include "blockcraft/log.hpp"
+
 #include <chrono>
-#include <iostream>
 
 ClientNetworkManager::ClientNetworkManager()
         : context(1), socket(context, zmq::socket_type::dealer) {
@@ -13,19 +14,19 @@ ClientNetworkManager::ClientNetworkManager()
 }
 
 void ClientNetworkManager::connect(std::string host) {
-    std::cout << "Connecting to " << host << std::endl;
+    LOG_INFO("Connecting to {}", host);
     socket.connect(host);
 }
 
 void ClientNetworkManager::poll() {
     while (!outgoing_queue.empty()) {
         const std::string& msg = outgoing_queue.front();
-        std::cout << "Sent: " << msg << std::endl;
+        LOG_TRACE("Sent: {}", msg);
 
         auto result = socket.send(zmq::buffer(msg), zmq::send_flags::dontwait);
         if (!result) {
             // TODO: error handling
-            std::cerr << "Failed to send: " << msg << std::endl;
+            LOG_ERROR("Failed to send: {}", msg);
         }
         outgoing_queue.pop_front();
     }
@@ -36,7 +37,7 @@ void ClientNetworkManager::poll() {
         zmq::message_t reply;
 
         while(socket.recv(reply, zmq::recv_flags::dontwait)) {
-            std::cout << "Received: " << reply.to_string() << std::endl;
+            LOG_TRACE("Received: {}", reply.to_string());
         }
     }
 }

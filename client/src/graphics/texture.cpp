@@ -1,12 +1,13 @@
 #include "graphics/texture.hpp"
 
+#include "blockcraft/log.hpp"
+
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
 #include <algorithm>
 #include <bit>
 #include <cstddef>
-#include <iostream>
 #include <memory>
 #include <stdexcept>
 #include <utility>
@@ -124,7 +125,7 @@ Texture::Texture(std::span<const ImageData> images) {
 }
 
 Texture::~Texture() {
-    std::cout << "Destroying Texture " << id << std::endl;
+    LOG_DEBUG("Destroying Texture {}", id);
     glDeleteTextures(1, &id);
 }
 

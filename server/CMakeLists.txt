@@ -7,4 +7,4 @@ add_executable(game_server
 
 target_include_directories(game_server PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
-target_link_libraries(game_server PRIVATE cppzmq)
+target_link_libraries(game_server PRIVATE cppzmq blockcraft_shared)

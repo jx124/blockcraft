@@ -20,6 +20,7 @@ public:
     bool should_close();
     void poll_events();
     void swap_buffers();
+    GLFWwindow* get_handle() const noexcept;
 
 private:
     static void framebuffer_size_callback(GLFWwindow* window, int width, int height);

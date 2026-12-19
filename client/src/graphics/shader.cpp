@@ -1,5 +1,7 @@
 #include "graphics/shader.hpp"
 
+#include "blockcraft/log.hpp"
+
 #include "glm/ext.hpp"
 
 #include <fstream>
@@ -40,7 +42,7 @@ Shader::Shader(const std::filesystem::path& vertex_path, const std::filesystem::
 
 Shader::~Shader() {
     if (program_id != 0) {
-        std::cout << "Destroying Shader" << std::endl;
+        LOG_DEBUG("Destroying Shader {}", program_id);
         glDeleteProgram(program_id);
     }
 }
@@ -68,7 +70,7 @@ std::optional<std::string> Shader::parse_file(const std::filesystem::path& file_
     std::ifstream file{ file_path };
 
     if (!file.is_open()) {
-        std::cerr << "Error opening shader file '" << file_path << "'" << std::endl;;
+        LOG_ERROR("Error opening shader file '{}'", file_path.c_str());
         return std::nullopt;
     }
 
@@ -78,7 +80,7 @@ std::optional<std::string> Shader::parse_file(const std::filesystem::path& file_
     file.close();
 
     if (file_stream.bad()) {
-        std::cerr << "Error reading shader file '" << file_path << "'" << std::endl;;
+        LOG_ERROR("Error reading shader file '{}'", file_path.c_str());
         return std::nullopt;
     }
 
@@ -110,7 +112,7 @@ std::optional<GLuint> Shader::compile(const std::string& source, Shader::Type ty
 
     if (!success) {
         glGetShaderInfoLog(shader, 512, NULL, log);
-        std::cerr << "Error compiling " << shader_type_name << " shader:\n" << log << std::endl;;
+        LOG_ERROR("Error reading compiling {} shader:\n{}", shader_type_name, log);
         return std::nullopt;
     }
 
@@ -128,7 +130,7 @@ bool Shader::link(GLuint vertex_shader, GLuint fragment_shader) {
 
     if (!success) {
         glGetProgramInfoLog(program_id, 512, NULL, log);
-        std::cerr << "Error linking shader:\n" << log << std::endl;
+        LOG_ERROR("Error linking shader:\n{}", log);
         return false;
     }
 

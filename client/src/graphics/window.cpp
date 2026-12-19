@@ -1,6 +1,7 @@
-#include "window.hpp"
+#include "graphics/window.hpp"
 
-#include <iostream>
+#include "blockcraft/log.hpp"
+
 #include <stdexcept>
 #include <utility>
 
@@ -32,7 +33,7 @@ Window::Window(int width, int height, std::string title, InputManager& input)
 
 Window::~Window() {
     if (window_ptr != nullptr) {
-        std::cout << "Destroying Window" << std::endl;
+        LOG_DEBUG("Destroying Window");
         glfwDestroyWindow(window_ptr);
     }
 }
@@ -47,6 +48,10 @@ void Window::poll_events() {
 
 void Window::swap_buffers() {
     glfwSwapBuffers(window_ptr);
+}
+
+GLFWwindow* Window::get_handle() const noexcept {
+    return window_ptr;
 }
 
 void Window::framebuffer_size_callback(GLFWwindow* /*window*/, int width, int height) {

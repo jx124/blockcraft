@@ -26,6 +26,13 @@ FetchContent_Declare(
     SYSTEM
 )
 
+FetchContent_Declare(
+    imgui
+    GIT_REPOSITORY https://github.com/ocornut/imgui.git
+    GIT_TAG        docking
+    GIT_SHALLOW    TRUE
+)
+
 # Keep blockcraft's warning flags out of upstream glfw and glm builds
 get_property(blockcraft_compile_options DIRECTORY PROPERTY COMPILE_OPTIONS)
 set_property(DIRECTORY PROPERTY COMPILE_OPTIONS "")
@@ -47,13 +54,37 @@ glad_add_library(glad_gl_core_46
 
 set(GLAD_GL "${CMAKE_CURRENT_BINARY_DIR}/generated/include/glad/gl.h")
 
+# Add ImGui as a library
+FetchContent_MakeAvailable(imgui)
+add_library(imgui STATIC
+    ${imgui_SOURCE_DIR}/imgui.cpp
+    ${imgui_SOURCE_DIR}/imgui_draw.cpp
+    ${imgui_SOURCE_DIR}/imgui_tables.cpp
+    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+    ${imgui_SOURCE_DIR}/imgui_demo.cpp
+
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp
+)
+
+target_include_directories(imgui PUBLIC
+    ${imgui_SOURCE_DIR}
+    ${imgui_SOURCE_DIR}/backends
+)
+
+target_link_libraries(imgui PUBLIC
+    glfw
+    OpenGL::GL
+    ${CMAKE_DL_LIBS}
+)
+
 add_executable(game_client
-    src/window.cpp
     src/graphics/mesh.cpp
     src/graphics/render_queue.cpp
     src/graphics/renderer.cpp
     src/graphics/shader.cpp
     src/graphics/texture.cpp
+    src/graphics/window.cpp
     src/managers/client_network_manager.cpp
     src/managers/input_manager.cpp
     src/managers/resource_manager.cpp
@@ -65,5 +96,5 @@ target_include_directories(game_client SYSTEM PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/external/stb"
 )
 
-target_link_libraries(game_client PRIVATE cppzmq glfw glm::glm OpenGL::GL glad_gl_core_46)
+target_link_libraries(game_client PRIVATE cppzmq glfw glm::glm OpenGL::GL glad_gl_core_46 imgui blockcraft_shared)
 
