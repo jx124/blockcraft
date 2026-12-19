@@ -7,9 +7,7 @@
 #include <syncstream>
 #include <utility>
 
-namespace bc::log {
-
-enum class Level {
+enum class LogLevel {
     Trace,
     Debug,
     Info,
@@ -38,27 +36,27 @@ constexpr std::string_view filename(std::string_view path) {
         : path.substr(pos + 1);
 }
 
-constexpr std::string_view level_name(Level level) noexcept {
+constexpr std::string_view level_name(LogLevel level) noexcept {
     switch (level) {
-        case Level::Trace: return "TRACE";
-        case Level::Debug: return "DEBUG";
-        case Level::Info:  return "INFO";
-        case Level::Warn:  return "WARN";
-        case Level::Error: return "ERROR";
-        case Level::Fatal: return "FATAL";
+        case LogLevel::Trace: return "TRACE";
+        case LogLevel::Debug: return "DEBUG";
+        case LogLevel::Info:  return "INFO";
+        case LogLevel::Warn:  return "WARN";
+        case LogLevel::Error: return "ERROR";
+        case LogLevel::Fatal: return "FATAL";
     }
 
     return "UNKNOWN";
 }
 
-constexpr std::string_view level_color(Level level) noexcept {
+constexpr std::string_view level_color(LogLevel level) noexcept {
     switch (level) {
-        case Level::Trace: return color::gray;
-        case Level::Debug: return color::cyan;
-        case Level::Info:  return color::green;
-        case Level::Warn:  return color::yellow;
-        case Level::Error: return color::red;
-        case Level::Fatal: return color::bold_red;
+        case LogLevel::Trace: return color::gray;
+        case LogLevel::Debug: return color::cyan;
+        case LogLevel::Info:  return color::green;
+        case LogLevel::Warn:  return color::yellow;
+        case LogLevel::Error: return color::red;
+        case LogLevel::Fatal: return color::bold_red;
     }
 
     return color::reset;
@@ -66,7 +64,7 @@ constexpr std::string_view level_color(Level level) noexcept {
 
 template <typename... Args>
 void write(
-    Level level,
+    LogLevel level,
     const std::source_location& loc,
     std::format_string<Args...> fmt,
     Args&&... args
@@ -83,11 +81,10 @@ void write(
         std::format(fmt, std::forward<Args>(args)...)
     );
 }
-} // namespace bc::log
 
 #define LOG_WRITE(level, ...)            \
-    bc::log::write(            \
-        bc::log::Level::level, \
+    write(            \
+        LogLevel::level, \
         std::source_location::current(), \
         __VA_ARGS__                      \
     )

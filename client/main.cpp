@@ -4,17 +4,15 @@
 
 #include <glm/ext/matrix_transform.hpp>
 
-#include "imgui.h"
-#include "imgui_impl_glfw.h"
-#include "imgui_impl_opengl3.h"
-
-#include "blockcraft/log.hpp"
 #include "graphics/mesh.hpp"
 #include "graphics/shader.hpp"
 #include "graphics/renderer.hpp"
 #include "graphics/window.hpp"
 #include "managers/input_manager.hpp"
 #include "managers/client_network_manager.hpp"
+#include "ui/imgui_layer.hpp"
+#include "ui/debug_ui.hpp"
+#include "utility/log.hpp"
 
 // settings
 const unsigned int SCR_WIDTH = 800;
@@ -36,18 +34,10 @@ int main() {
     InputManager input;
 
     Window window(SCR_WIDTH, SCR_HEIGHT, "Blockcraft Client", input);
+    ImGuiLayer imgui(window);
 
-    // Setup Dear ImGui context
-    IMGUI_CHECKVERSION();
-    ImGui::CreateContext();
-    ImGuiIO& io = ImGui::GetIO();
-    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
-    io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
-    io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;         // IF using Docking Branch
-
-    // Setup Platform/Renderer backends
-    ImGui_ImplGlfw_InitForOpenGL(window.get_handle(), true);          // Second param install_callback=true will install GLFW callbacks and chain to existing ones.
-    ImGui_ImplOpenGL3_Init();
+    DebugUI debug;
+    DebugStats stats;
 
     if (!gladLoadGL(glfwGetProcAddress)) {
         LOG_ERROR("Cannot initialize GLAD");
@@ -88,11 +78,10 @@ int main() {
         }
         network.poll();
 
-        ImGui_ImplOpenGL3_NewFrame();
-        ImGui_ImplGlfw_NewFrame();
-        ImGui::NewFrame();
-        ImGui::DockSpaceOverViewport(0, nullptr, ImGuiDockNodeFlags_PassthruCentralNode);
-        ImGui::ShowDemoWindow(); // Show demo window! :)
+        imgui.begin_frame();
+
+        debug.calculate(stats, glfwGetTime());
+        debug.draw(stats);
 
         renderer.begin_frame(camera);
         renderer.submit({
@@ -102,14 +91,9 @@ int main() {
         });
         renderer.end_frame();
 
-        ImGui::Render();
-        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+        imgui.end_frame();
 
         window.swap_buffers();
     }
-
-    ImGui_ImplOpenGL3_Shutdown();
-    ImGui_ImplGlfw_Shutdown();
-    ImGui::DestroyContext();
     return 0;
 }

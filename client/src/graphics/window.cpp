@@ -1,6 +1,6 @@
 #include "graphics/window.hpp"
 
-#include "blockcraft/log.hpp"
+#include "utility/log.hpp"
 
 #include <stdexcept>
 #include <utility>

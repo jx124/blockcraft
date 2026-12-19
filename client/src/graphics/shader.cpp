@@ -1,6 +1,6 @@
 #include "graphics/shader.hpp"
 
-#include "blockcraft/log.hpp"
+#include "utility/log.hpp"
 
 #include "glm/ext.hpp"
 

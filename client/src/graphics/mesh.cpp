@@ -1,6 +1,6 @@
 #include "graphics/mesh.hpp"
 
-#include "blockcraft/log.hpp"
+#include "utility/log.hpp"
 
 #include <utility>
 

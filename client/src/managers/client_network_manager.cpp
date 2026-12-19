@@ -1,6 +1,6 @@
 #include "managers/client_network_manager.hpp"
 
-#include "blockcraft/log.hpp"
+#include "utility/log.hpp"
 
 #include <chrono>
 

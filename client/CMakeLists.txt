@@ -88,6 +88,8 @@ add_executable(game_client
     src/managers/client_network_manager.cpp
     src/managers/input_manager.cpp
     src/managers/resource_manager.cpp
+    src/ui/debug_ui.cpp
+    src/ui/imgui_layer.cpp
     main.cpp
 )
 
