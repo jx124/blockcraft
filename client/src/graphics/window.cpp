@@ -29,6 +29,10 @@ Window::Window(int width, int height, std::string title, InputManager& input)
     glfwSetMouseButtonCallback(window_ptr, mouse_button_callback);
     glfwSetCursorPosCallback(window_ptr, cursor_position_callback);
     glfwSetScrollCallback(window_ptr, scroll_callback);
+
+    if (!gladLoadGL(glfwGetProcAddress)) {
+        throw std::runtime_error("Failed to initialize GLAD");
+    }
 }
 
 Window::~Window() {

@@ -30,9 +30,9 @@ private:
     static void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
 
 private:
-    int width = 0;
-    int height = 0;
-    std::string title;
+    int width{};
+    int height{};
+    std::string title{};
     InputManager& input;
-    GLFWwindow* window_ptr = nullptr;
+    GLFWwindow* window_ptr{};
 };

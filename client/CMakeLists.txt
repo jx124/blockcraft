@@ -79,6 +79,8 @@ target_link_libraries(imgui PUBLIC
 )
 
 add_executable(game_client
+    src/application.cpp
+    src/graphics/glfw_context.cpp
     src/graphics/mesh.cpp
     src/graphics/render_queue.cpp
     src/graphics/renderer.cpp
