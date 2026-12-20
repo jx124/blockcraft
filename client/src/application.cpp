@@ -28,8 +28,8 @@ void Application::run() {
     });
 
     std::vector<GLuint> indices({
-        0, 1, 3,  // first Triangle
-        1, 2, 3   // second Triangle
+        0, 3, 1,
+        1, 3, 2
     });
 
     MeshData data(vertices, indices);
@@ -49,11 +49,6 @@ void Application::run() {
         }
         network.poll();
 
-        imgui.begin_frame();
-
-        debug.calculate(stats, glfwGetTime());
-        debug.draw(stats);
-
         renderer.begin_frame(camera);
         renderer.submit({
             mesh,
@@ -62,6 +57,9 @@ void Application::run() {
         });
         renderer.end_frame();
 
+        imgui.begin_frame();
+        debug.calculate(stats, glfwGetTime());
+        debug.draw(stats);
         imgui.end_frame();
 
         window.swap_buffers();

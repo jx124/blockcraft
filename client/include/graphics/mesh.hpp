@@ -20,15 +20,15 @@ struct MeshData {
 
 class Mesh {
 public:
-    Mesh(const MeshData& data);
+    explicit Mesh(const MeshData& data);
     ~Mesh();
 
-    Mesh(const Mesh& other) = delete;            // copy constructor
-    Mesh(Mesh&& other) noexcept;                 // move constructor
-    Mesh& operator=(const Mesh& other) = delete; // copy assignment
-    Mesh& operator=(Mesh&& other) noexcept;      // move assignment
+    Mesh(const Mesh& other) = delete;
+    Mesh(Mesh&& other) noexcept;
+    Mesh& operator=(const Mesh& other) = delete;
+    Mesh& operator=(Mesh&& other) noexcept;
 
-    void bind() const;
+    GLuint vertex_array_id() const { return VAO; }
     void draw() const;
 
     bool is_indexed() const;

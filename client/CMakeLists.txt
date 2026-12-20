@@ -83,6 +83,7 @@ add_executable(game_client
     src/graphics/glfw_context.cpp
     src/graphics/mesh.cpp
     src/graphics/render_queue.cpp
+    src/graphics/render_state_cache.cpp
     src/graphics/renderer.cpp
     src/graphics/shader.cpp
     src/graphics/texture.cpp

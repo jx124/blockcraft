@@ -5,6 +5,8 @@
 
 #include <filesystem>
 #include <optional>
+#include <string>
+#include <unordered_map>
 
 // Compiles and attaches shaders to a shader program.
 // Contains OpenGL calls, only use in the main graphics thread.
@@ -19,13 +21,12 @@ public:
     Shader(const std::filesystem::path& vertex_path, const std::filesystem::path& fragment_path);
     ~Shader();
 
-    Shader(const Shader& other) = delete;            // copy constructor
-    Shader(Shader&& other) noexcept;                 // move constructor
-    Shader& operator=(const Shader& other) = delete; // copy assignment
-    Shader& operator=(Shader&& other) noexcept;      // move assignment
+    Shader(const Shader& other) = delete;
+    Shader(Shader&& other) noexcept;
+    Shader& operator=(const Shader& other) = delete;
+    Shader& operator=(Shader&& other) noexcept;
 
-    GLuint id() const;
-    void bind() const;
+    GLuint program_id() const;
 
     void set_uniform(const std::string& name, bool value) const;
     void set_uniform(const std::string& name, int value) const;
@@ -41,7 +42,9 @@ private:
     std::optional<std::string> parse_file(const std::filesystem::path& file_path);
     std::optional<GLuint> compile(const std::string& source, Shader::Type type);
     bool link(GLuint vertex_shader, GLuint fragment_shader);
+    GLint uniform_location(const std::string& name) const;
 
 private:
-    GLuint program_id{};
+    GLuint id{};
+    mutable std::unordered_map<std::string, GLint> uniform_locations;
 };

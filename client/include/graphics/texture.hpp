@@ -18,8 +18,8 @@ struct ImageData {
 
 class Texture {
 public:
-    Texture(const ImageData& image);
-    Texture(std::span<const ImageData> images);
+    explicit Texture(const ImageData& image);
+    explicit Texture(std::span<const ImageData> images);
     ~Texture();
 
     Texture(const Texture& other) = delete;
@@ -27,6 +27,7 @@ public:
     Texture& operator=(const Texture& other) = delete;
     Texture& operator=(Texture&& other) noexcept;
 
+    GLuint texture_id() const { return id; }
     void bind(GLuint unit) const;
 
 private:

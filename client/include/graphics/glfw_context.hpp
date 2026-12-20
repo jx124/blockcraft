@@ -5,8 +5,8 @@ public:
     GLFWContext();
     ~GLFWContext();
 
-    GLFWContext(const GLFWContext& other) = delete;            // copy constructor
-    GLFWContext(GLFWContext&& other) = delete;                 // move constructor
-    GLFWContext& operator=(const GLFWContext& other) = delete; // copy assignment
-    GLFWContext& operator=(GLFWContext&& other) = delete;      // move assignment
+    GLFWContext(const GLFWContext& other) = delete;
+    GLFWContext(GLFWContext&& other) = delete;
+    GLFWContext& operator=(const GLFWContext& other) = delete;
+    GLFWContext& operator=(GLFWContext&& other) = delete;
 };

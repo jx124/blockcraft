@@ -11,7 +11,7 @@
 #include <utility>
 
 Shader::Shader(const std::filesystem::path& vertex_path, const std::filesystem::path& fragment_path) 
-        : program_id(glCreateProgram()) {
+        : id(glCreateProgram()) {
 
     std::optional<std::string> vertex_source = parse_file(vertex_path);
     std::optional<std::string> fragment_source = parse_file(fragment_path);
@@ -27,43 +27,42 @@ Shader::Shader(const std::filesystem::path& vertex_path, const std::filesystem::
         throw std::runtime_error("Could not compile shader files");
     }
 
-    GLuint program_id = glCreateProgram();
     bool success = link(vertex_shader.value(), fragment_shader.value());
 
     if (!success) {
         throw std::runtime_error("Could not link shader files");
     }
 
-    glDetachShader(program_id, vertex_shader.value());
-    glDetachShader(program_id, fragment_shader.value());
+    glDetachShader(id, vertex_shader.value());
+    glDetachShader(id, fragment_shader.value());
     glDeleteShader(vertex_shader.value());
     glDeleteShader(fragment_shader.value());
 }
 
 Shader::~Shader() {
-    if (program_id != 0) {
-        LOG_DEBUG("Destroying Shader {}", program_id);
-        glDeleteProgram(program_id);
+    if (id != 0) {
+        LOG_DEBUG("Destroying Shader {}", id);
+        glDeleteProgram(id);
     }
 }
 
-Shader::Shader(Shader&& other) noexcept {
-    *this = std::move(other);
-}
+Shader::Shader(Shader&& other) noexcept
+    : id(std::exchange(other.id, 0)),
+      uniform_locations(std::move(other.uniform_locations)) {}
 
 Shader& Shader::operator=(Shader&& other) noexcept {
     if (this != &other) {
-        program_id = std::exchange(other.program_id, 0);
+        if (id != 0) {
+            glDeleteProgram(id);
+        }
+        id = std::exchange(other.id, 0);
+        uniform_locations = std::move(other.uniform_locations);
     }
     return *this;
 }
 
-GLuint Shader::id() const {
-    return program_id;
-}
-
-void Shader::bind() const {
-    glUseProgram(program_id);
+GLuint Shader::program_id() const {
+    return id;
 }
 
 std::optional<std::string> Shader::parse_file(const std::filesystem::path& file_path) {
@@ -120,16 +119,16 @@ std::optional<GLuint> Shader::compile(const std::string& source, Shader::Type ty
 }
 
 bool Shader::link(GLuint vertex_shader, GLuint fragment_shader) {
-    glAttachShader(program_id, vertex_shader);
-    glAttachShader(program_id, fragment_shader);
-    glLinkProgram(program_id);
+    glAttachShader(id, vertex_shader);
+    glAttachShader(id, fragment_shader);
+    glLinkProgram(id);
 
     int success{};
     char log[512];
-    glGetProgramiv(program_id, GL_LINK_STATUS, &success);
+    glGetProgramiv(id, GL_LINK_STATUS, &success);
 
     if (!success) {
-        glGetProgramInfoLog(program_id, 512, NULL, log);
+        glGetProgramInfoLog(id, 512, NULL, log);
         LOG_ERROR("Error linking shader:\n{}", log);
         return false;
     }
@@ -137,39 +136,47 @@ bool Shader::link(GLuint vertex_shader, GLuint fragment_shader) {
     return true;
 }
 
+GLint Shader::uniform_location(const std::string& name) const {
+    auto [entry, inserted] = uniform_locations.try_emplace(name, -1);
+    if (inserted) {
+        entry->second = glGetUniformLocation(id, name.c_str());
+    }
+    return entry->second;
+}
+
 void Shader::set_uniform(const std::string& name, bool value) const {
-    glUniform1i(glGetUniformLocation(program_id, name.c_str()), (int)value);
+    glUniform1i(uniform_location(name), (int)value);
 };
 
 void Shader::set_uniform(const std::string& name, int value) const {
-    glUniform1i(glGetUniformLocation(program_id, name.c_str()), value);
+    glUniform1i(uniform_location(name), value);
 };
 
 void Shader::set_uniform(const std::string& name, float value) const {
-    glUniform1f(glGetUniformLocation(program_id, name.c_str()), value);
+    glUniform1f(uniform_location(name), value);
 };
 
 void Shader::set_uniform(const std::string& name, const glm::vec2& value) const {
-    glUniform2fv(glGetUniformLocation(program_id, name.c_str()), 1, glm::value_ptr(value));
+    glUniform2fv(uniform_location(name), 1, glm::value_ptr(value));
 };
 
 void Shader::set_uniform(const std::string& name, const glm::vec3& value) const {
-    glUniform3fv(glGetUniformLocation(program_id, name.c_str()), 1, glm::value_ptr(value));
+    glUniform3fv(uniform_location(name), 1, glm::value_ptr(value));
 };
 
 void Shader::set_uniform(const std::string& name, const glm::vec4& value) const {
-    glUniform4fv(glGetUniformLocation(program_id, name.c_str()), 1, glm::value_ptr(value));
+    glUniform4fv(uniform_location(name), 1, glm::value_ptr(value));
 };
 
 void Shader::set_uniform(const std::string& name, const glm::mat2& value) const {
-    glUniformMatrix2fv(glGetUniformLocation(program_id, name.c_str()), 1, GL_FALSE, glm::value_ptr(value));
+    glUniformMatrix2fv(uniform_location(name), 1, GL_FALSE, glm::value_ptr(value));
 };
 
 void Shader::set_uniform(const std::string& name, const glm::mat3& value) const {
-    glUniformMatrix3fv(glGetUniformLocation(program_id, name.c_str()), 1, GL_FALSE, glm::value_ptr(value));
+    glUniformMatrix3fv(uniform_location(name), 1, GL_FALSE, glm::value_ptr(value));
 };
 
 void Shader::set_uniform(const std::string& name, const glm::mat4& value) const {
-    glUniformMatrix4fv(glGetUniformLocation(program_id, name.c_str()), 1, GL_FALSE, glm::value_ptr(value));
+    glUniformMatrix4fv(uniform_location(name), 1, GL_FALSE, glm::value_ptr(value));
 };
 

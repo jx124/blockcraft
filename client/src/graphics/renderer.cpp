@@ -31,6 +31,9 @@ Handle<Material> Renderer::create_material(const Material& material){
 void Renderer::begin_frame(const Camera& /*camera*/){
     // TODO: set view projection matrix and camera position
 
+    // OpenGL state may have changed outside the renderer since the previous frame.
+    state_cache.invalidate();
+    state_cache.set_depth_write(true);
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
@@ -62,14 +65,10 @@ void Renderer::draw(const RenderCommand& command){
         return;
     }
 
-    // TODO: cache GL state
-    shader->bind();
-    mesh->bind();
-    // TODO: apply pipeline settings
-
-    if (texture) {
-        texture->bind(0);
-    }
+    state_cache.bind_program(shader->program_id());
+    state_cache.bind_vertex_array(mesh->vertex_array_id());
+    state_cache.bind_material_texture(texture ? texture->texture_id() : 0);
+    state_cache.apply_pipeline(material->pipeline);
 
     shader->set_uniform("view_projection", view_projection);
     shader->set_uniform("camera_position", camera_position);

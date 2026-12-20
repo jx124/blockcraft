@@ -88,10 +88,6 @@ bool Mesh::is_indexed() const {
     return EBO != 0;
 }
 
-void Mesh::bind() const {
-    glBindVertexArray(VAO);
-}
-
 void Mesh::draw() const {
     if (is_indexed()) {
         glDrawElements(GL_TRIANGLES, index_count, GL_UNSIGNED_INT, nullptr);

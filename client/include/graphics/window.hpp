@@ -12,10 +12,10 @@ public:
     Window(int width, int height, std::string title, InputManager& input);
     ~Window();
 
-    Window(const Window& other) = delete;            // copy constructor
-    Window(Window&& other) = delete;                 // move constructor
-    Window& operator=(const Window& other) = delete; // copy assignment
-    Window& operator=(Window&& other) = delete;      // move assignment
+    Window(const Window& other) = delete;
+    Window(Window&& other) = delete;
+    Window& operator=(const Window& other) = delete;
+    Window& operator=(Window&& other) = delete;
 
     bool should_close();
     void poll_events();

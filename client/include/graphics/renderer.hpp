@@ -4,6 +4,7 @@
 #include "graphics/material.hpp"
 #include "graphics/mesh.hpp"
 #include "graphics/render_queue.hpp"
+#include "graphics/render_state_cache.hpp"
 #include "graphics/shader.hpp"
 #include "graphics/texture.hpp"
 #include "managers/resource_manager.hpp"
@@ -33,6 +34,7 @@ private:
     void draw(const RenderCommand& command);
 
     ResourceManager resources{};
+    RenderStateCache state_cache{};
     std::vector<RenderCommand> commands{};
     glm::mat4 view_projection{};
     glm::vec3 camera_position{};
