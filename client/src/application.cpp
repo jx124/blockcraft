@@ -4,7 +4,6 @@
 #include "glad/gl.h"
 
 #include "fixed_timestep.hpp"
-#include "managers/client_chunk_manager.hpp"
 #include "settings.hpp"
 #include "utility/log.hpp"
 
@@ -24,18 +23,19 @@ Application::Application(int width, int height)
       imgui(window),
       debug(),
       stats(),
-      network()
-{}
+      network(),
+      chunks(renderer)
+{
+    initialize();
+}
 
-void Application::run() {
+void Application::initialize() {
     const Settings& config = settings();
     const RuntimeSettings& runtime = runtime_settings();
     network.connect(config.client_endpoint);
     player.position = {config.spawn_x, config.spawn_y, config.spawn_z};
     player.set_direction(config.spawn_yaw_radians, config.spawn_pitch_radians);
     player.clamp_pitch(runtime.pitch_limit_radians);
-    glm::vec3 previous_position = player.position;
-    FixedTimestep simulation(config.ticks_per_second, config.max_frame_seconds);
 
     const Handle<Shader> shader = renderer.create_shader("data/shaders/vertex.glsl", "data/shaders/fragment.glsl");
     const Handle<Texture> grass = renderer.create_texture(ImageData("data/assets/grass.png"));
@@ -44,7 +44,14 @@ void Application::run() {
     const Handle<Material> transparent = renderer.create_material({
         shader, water, {.depth_write = false, .blending = true}, RenderPass::Transparent
     });
-    ClientChunkManager chunks(renderer, opaque, transparent);
+    chunks.set_materials(opaque, transparent);
+}
+
+void Application::run() {
+    const Settings& config = settings();
+    const RuntimeSettings& runtime = runtime_settings();
+    glm::vec3 previous_position = player.position;
+    FixedTimestep simulation(config.ticks_per_second, config.max_frame_seconds);
 
     GLFWwindow* handle = window.get_handle();
     bool captured = true;

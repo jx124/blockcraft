@@ -5,6 +5,7 @@
 #include "graphics/renderer.hpp"
 #include "ui/debug_ui.hpp"
 #include "ui/imgui_layer.hpp"
+#include "managers/client_chunk_manager.hpp"
 #include "managers/client_network_manager.hpp"
 #include "world/player.hpp"
 
@@ -14,6 +15,8 @@ public:
     void run();
 
 private:
+    void initialize();
+
     GLFWContext glfw;
     InputManager input;
     Window window;
@@ -23,5 +26,6 @@ private:
     DebugUI debug;
     DebugStats stats;
     ClientNetworkManager network;
+    ClientChunkManager chunks;
     Player player;
 };

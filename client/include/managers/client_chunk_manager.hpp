@@ -20,14 +20,14 @@ class ClientNetworkManager;
 
 class ClientChunkManager {
 public:
-    // The renderer and materials must outlive the chunk manager.
-    ClientChunkManager(Renderer& renderer, Handle<Material> opaque_material,
-                       Handle<Material> transparent_material);
+    // The renderer must outlive the chunk manager.
+    explicit ClientChunkManager(Renderer& renderer);
     ~ClientChunkManager();
 
     ClientChunkManager(const ClientChunkManager&) = delete;
     ClientChunkManager& operator=(const ClientChunkManager&) = delete;
 
+    void set_materials(Handle<Material> opaque, Handle<Material> transparent);
     void update(glm::vec3 player_position);
     void stream(glm::vec3 player_position, ClientNetworkManager& network);
     void receive_snapshot(glm::ivec3 position, ChunkData data, uint64_t revision);
@@ -53,7 +53,7 @@ private:
     void release_meshes(const ClientChunk& chunk);
 
     Renderer& renderer;
-    Handle<Material> opaque_material;
-    Handle<Material> transparent_material;
+    Handle<Material> opaque_material{};
+    Handle<Material> transparent_material{};
     std::unordered_map<glm::ivec3, ClientChunk, ChunkPositionHash> chunks;
 };

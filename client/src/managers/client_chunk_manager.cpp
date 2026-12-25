@@ -66,9 +66,12 @@ void append_face(MeshData& mesh, glm::ivec3 block, glm::ivec3 normal, int axis) 
 
 } // namespace
 
-ClientChunkManager::ClientChunkManager(Renderer& renderer, Handle<Material> opaque_material,
-                                       Handle<Material> transparent_material)
-    : renderer(renderer), opaque_material(opaque_material), transparent_material(transparent_material) {}
+ClientChunkManager::ClientChunkManager(Renderer& renderer) : renderer(renderer) {}
+
+void ClientChunkManager::set_materials(Handle<Material> opaque, Handle<Material> transparent) {
+    opaque_material = opaque;
+    transparent_material = transparent;
+}
 
 ClientChunkManager::~ClientChunkManager() {
     for (const auto& entry : chunks) {
