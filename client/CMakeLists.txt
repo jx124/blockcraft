@@ -8,20 +8,11 @@ set(GLFW_BUILD_DOCS OFF)
 set(GLFW_BUILD_EXAMPLES OFF)
 set(GLFW_BUILD_TESTS OFF)
 set(GLFW_INSTALL OFF)
-set(GLM_BUILD_LIBRARY OFF)
 
 FetchContent_Declare(
     glfw
     GIT_REPOSITORY https://github.com/glfw/glfw.git
     GIT_TAG 3.5.1
-    GIT_SHALLOW TRUE
-    SYSTEM
-)
-
-FetchContent_Declare(
-    glm
-    GIT_REPOSITORY https://github.com/g-truc/glm.git
-    GIT_TAG 1.0.2
     GIT_SHALLOW TRUE
     SYSTEM
 )
@@ -33,10 +24,10 @@ FetchContent_Declare(
     GIT_SHALLOW    TRUE
 )
 
-# Keep blockcraft's warning flags out of upstream glfw and glm builds
+# Keep blockcraft's warning flags out of the upstream glfw build
 get_property(blockcraft_compile_options DIRECTORY PROPERTY COMPILE_OPTIONS)
 set_property(DIRECTORY PROPERTY COMPILE_OPTIONS "")
-FetchContent_MakeAvailable(glfw glm)
+FetchContent_MakeAvailable(glfw)
 set_property(DIRECTORY PROPERTY COMPILE_OPTIONS "${blockcraft_compile_options}")
 
 # Add GLAD OpenGL loader, which autogenerates a header based on the user's system
@@ -101,5 +92,5 @@ target_include_directories(game_client SYSTEM PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/external/stb"
 )
 
-target_link_libraries(game_client PRIVATE cppzmq glfw glm::glm OpenGL::GL glad_gl_core_46 imgui blockcraft_shared)
+target_link_libraries(game_client PRIVATE cppzmq glfw OpenGL::GL glad_gl_core_46 imgui blockcraft_shared)
 
