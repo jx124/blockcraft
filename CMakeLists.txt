@@ -11,6 +11,8 @@ add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 option(BUILD_CLIENT "Build the game client" ON)
 option(BUILD_SERVER "Build the game server" ON)
 
+include(CTest)
+
 add_subdirectory(shared)
 
 if(BUILD_SERVER)

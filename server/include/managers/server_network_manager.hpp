@@ -3,6 +3,7 @@
 #include "zmq.hpp"
 #include "managers/server_chunk_manager.hpp"
 
+#include <chrono>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -11,7 +12,8 @@ class ServerNetworkManager {
 public:
     ServerNetworkManager(std::string address);
 
-    void poll(ServerChunkManager& chunks);
+    void send_ready(ServerChunkManager& chunks);
+    void poll(ServerChunkManager& chunks, std::chrono::milliseconds timeout);
 
 private:
     zmq::context_t context;

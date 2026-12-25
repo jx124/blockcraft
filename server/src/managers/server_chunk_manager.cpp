@@ -1,4 +1,5 @@
 #include "managers/server_chunk_manager.hpp"
+#include "settings.hpp"
 #include "world/terrain_generator.hpp"
 
 #include <chrono>
@@ -28,7 +29,7 @@ bool ServerChunkManager::request_chunk(glm::ivec3 position) {
     if (chunks.contains(position) || pending.contains(position)) {
         return true;
     }
-    if (pending.size() >= max_pending) {
+    if (pending.size() >= settings().max_pending_chunks) {
         return false;
     }
 

@@ -1,4 +1,5 @@
 #include "graphics/renderer.hpp"
+#include "settings.hpp"
 
 Handle<Mesh> Renderer::create_mesh(const MeshData& data){
     return resources.create_mesh(data);
@@ -35,7 +36,7 @@ void Renderer::begin_frame(const Camera& camera){
     // OpenGL state may have changed outside the renderer since the previous frame.
     state_cache.invalidate();
     state_cache.set_depth_write(true);
-    glClearColor(0.48f, 0.73f, 0.96f, 1.0f);
+    glClearColor(runtime_settings().sky_red, runtime_settings().sky_green, runtime_settings().sky_blue, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 

@@ -1,4 +1,5 @@
 #include "managers/server_network_manager.hpp"
+#include "settings.hpp"
 
 #include "utility/log.hpp"
 
@@ -28,7 +29,7 @@ void ServerNetworkManager::send_snapshot(const std::string& identity, const std:
     }
 }
 
-void ServerNetworkManager::poll(ServerChunkManager& chunks) {
+void ServerNetworkManager::send_ready(ServerChunkManager& chunks) {
     for (auto it = waiting.begin(); it != waiting.end();) {
         const ServerChunk* chunk = chunks.find_chunk(it->first);
         if (!chunk) {
@@ -42,9 +43,11 @@ void ServerNetworkManager::poll(ServerChunkManager& chunks) {
         chunks.unload_chunk(it->first);
         it = waiting.erase(it);
     }
+}
 
-    zmq::poll(&pollitem, 1, std::chrono::milliseconds(waiting.empty() ? 10 : 1));
-    for (int i = 0; i < 128 && (pollitem.revents & ZMQ_POLLIN); ++i) {
+void ServerNetworkManager::poll(ServerChunkManager& chunks, std::chrono::milliseconds timeout) {
+    zmq::poll(&pollitem, 1, timeout);
+    for (int i = 0; i < settings().requests_per_poll && (pollitem.revents & ZMQ_POLLIN); ++i) {
         std::vector<zmq::message_t> frames;
         if (!zmq::recv_multipart(socket, std::back_inserter(frames), zmq::recv_flags::dontwait)) {
             break;

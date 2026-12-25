@@ -13,8 +13,6 @@ struct DebugStats {
 
     size_t loaded_chunks{};
     size_t visible_chunks{};
-    size_t draw_calls{};
-    size_t triangle_count{};
 
     glm::vec3 player_position{};
 };
@@ -29,6 +27,7 @@ public:
     DebugUI(DebugUI&&) = delete;
     DebugUI& operator=(DebugUI&&) = delete;
 
+    void toggle() { visible = !visible; }
     void calculate(DebugStats& stats, float curr_time);
     void draw(const DebugStats& stats);
 

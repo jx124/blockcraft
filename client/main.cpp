@@ -1,10 +1,14 @@
 #include "application.hpp"
+#include "settings.hpp"
 
-// settings
-const unsigned int SCR_WIDTH = 800;
-const unsigned int SCR_HEIGHT = 600;
+#include <iostream>
 
-int main() {
-    Application app(SCR_WIDTH, SCR_HEIGHT);
+int main() try {
+    const Settings& config = settings();
+    runtime_settings();
+    Application app(config.window_width, config.window_height);
     app.run();
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
 }

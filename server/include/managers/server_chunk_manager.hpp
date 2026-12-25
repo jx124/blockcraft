@@ -14,7 +14,7 @@
 // Only the server thread accesses the chunk maps. Workers own their generation jobs.
 class ServerChunkManager {
 public:
-    explicit ServerChunkManager(std::size_t worker_count = 2);
+    explicit ServerChunkManager(std::size_t worker_count);
     ~ServerChunkManager();
 
     // Reject out-of-world positions and retry valid requests later if the queue is full.
@@ -26,7 +26,6 @@ public:
 private:
     void run_worker(std::stop_token stop);
 
-    static constexpr std::size_t max_pending = 128;
     std::unordered_map<glm::ivec3, ServerChunk, ChunkPositionHash> chunks;
     using PendingChunks = std::unordered_map<glm::ivec3, std::future<ServerChunk>, ChunkPositionHash>;
     PendingChunks pending;

@@ -14,6 +14,7 @@
 #include <unordered_map>
 #include <chrono>
 #include <deque>
+#include <vector>
 
 class ClientNetworkManager;
 
@@ -40,9 +41,13 @@ public:
 private:
     using Clock = std::chrono::steady_clock;
     std::optional<glm::ivec3> center;
+    int cached_request_radius = -1;
+    int cached_unload_radius = -1;
+    std::vector<glm::ivec3> offsets;
     std::deque<glm::ivec3> requests;
     std::unordered_map<glm::ivec3, Clock::time_point, ChunkPositionHash> pending;
     void mark_neighbors_dirty(glm::ivec3 position);
+    bool rebuild_nearest(glm::vec3 player_position);
     void rebuild_mesh(glm::ivec3 position, ClientChunk& chunk);
     void replace_mesh(Handle<Mesh>& handle, const MeshData& data);
     void release_meshes(const ClientChunk& chunk);

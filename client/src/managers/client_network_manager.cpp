@@ -1,4 +1,5 @@
 #include "managers/client_network_manager.hpp"
+#include "settings.hpp"
 
 #include "utility/log.hpp"
 
@@ -23,7 +24,7 @@ bool ClientNetworkManager::request_chunk(glm::ivec3 position) {
 }
 
 void ClientNetworkManager::poll(ClientChunkManager& chunks) {
-    for (int i = 0; i < 32; ++i) {
+    for (int i = 0; i < runtime_settings().snapshots_per_frame; ++i) {
         zmq::message_t message;
         if (!socket.recv(message, zmq::recv_flags::dontwait)) {
             break;

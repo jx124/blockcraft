@@ -3,6 +3,8 @@ services:
     build:
       context: .
       dockerfile: deploy/server.Dockerfile
+    volumes:
+      - ./settings.cfg:/app/settings.cfg:ro
     ports:
       - "5555:5555/tcp"
     restart: unless-stopped

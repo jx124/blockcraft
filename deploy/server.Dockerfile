@@ -35,6 +35,7 @@ RUN useradd --system --create-home game
 WORKDIR /app
 
 COPY --from=builder /src/build/server/game_server /app/game_server
+COPY settings.cfg /app/settings.cfg
 
 RUN mkdir /app/world && chown game:game /app/world
 

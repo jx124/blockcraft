@@ -1,6 +1,8 @@
 #include "ui/debug_ui.hpp"
 
 #include "imgui.h"
+#include "settings.hpp"
+#include <cmath>
 
 #include "utility/log.hpp"
 
@@ -10,8 +12,9 @@ DebugUI::~DebugUI() {
 
 void DebugUI::calculate(DebugStats& stats, float curr_time) {
     stats.frame_time_s = curr_time - stats.prev_frame_timestamp;
-    stats.smoothed_frame_time_s = 0.995f * stats.smoothed_frame_time_s + 0.005f * stats.frame_time_s;
-    stats.fps = 0.995f * stats.fps + 0.005f * (1.0f / stats.frame_time_s);
+    const float weight = runtime_settings().debug_smoothing_weight;
+    stats.smoothed_frame_time_s = std::lerp(stats.smoothed_frame_time_s, stats.frame_time_s, weight);
+    stats.fps = std::lerp(stats.fps, 1.0f / stats.frame_time_s, weight);
     stats.prev_frame_timestamp = curr_time;
 }
 
@@ -37,7 +40,7 @@ void DebugUI::draw(const DebugStats& stats) {
             count == HISTORY_SIZE ? offset : 0,
             nullptr,
             0.0f,
-            33.33f,
+            runtime_settings().debug_plot_max_ms,
             ImVec2(-1.0f, 100.0f)
         );
 
@@ -45,8 +48,6 @@ void DebugUI::draw(const DebugStats& stats) {
 
         ImGui::Text("Loaded chunks: %zu", stats.loaded_chunks);
         ImGui::Text("Visible chunks: %zu", stats.visible_chunks);
-        ImGui::Text("Draw calls: %zu", stats.draw_calls);
-        ImGui::Text("Triangles: %zu", stats.triangle_count);
 
         ImGui::Separator();
 

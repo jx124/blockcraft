@@ -1,4 +1,5 @@
 #include "managers/client_chunk_manager.hpp"
+#include "settings.hpp"
 #include "managers/client_network_manager.hpp"
 
 #include <glm/ext/matrix_transform.hpp>
@@ -12,15 +13,11 @@
 
 namespace {
 
-constexpr int render_radius = 8;
-constexpr int request_radius = 9;
-constexpr int unload_radius = 10;
-
 int distance_squared(glm::ivec3 delta) {
     return delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
 }
 
-std::vector<glm::ivec3> request_offsets() {
+std::vector<glm::ivec3> request_offsets(int request_radius) {
     std::vector<glm::ivec3> offsets;
     for (int z = -request_radius; z <= request_radius; ++z) {
         for (int y = -request_radius; y <= request_radius; ++y) {
@@ -81,7 +78,15 @@ ClientChunkManager::~ClientChunkManager() {
 
 void ClientChunkManager::stream(glm::vec3 player_position, ClientNetworkManager& network) {
     const glm::ivec3 current(glm::floor(player_position / float(CHUNK_SIZE)));
-    if (center != current) {
+    const RuntimeSettings& runtime = runtime_settings();
+    const int request_radius = runtime.request_radius;
+    const int unload_radius = runtime.unload_radius;
+    if (center != current || request_radius != cached_request_radius || unload_radius != cached_unload_radius) {
+        if (request_radius != cached_request_radius) {
+            offsets = request_offsets(request_radius);
+            cached_request_radius = request_radius;
+        }
+        cached_unload_radius = unload_radius;
         center = current;
         for (auto it = chunks.begin(); it != chunks.end();) {
             const glm::ivec3 position = (it++)->first;
@@ -89,10 +94,9 @@ void ClientChunkManager::stream(glm::vec3 player_position, ClientNetworkManager&
                 unload_chunk(position);
             }
         }
-        std::erase_if(pending, [current](const auto& entry) {
+        std::erase_if(pending, [current, request_radius](const auto& entry) {
             return distance_squared(entry.first - current) > request_radius * request_radius;
         });
-        static const std::vector<glm::ivec3> offsets = request_offsets();
         requests.clear();
         for (const auto offset : offsets) {
             const glm::ivec3 position = current + offset;
@@ -104,18 +108,18 @@ void ClientChunkManager::stream(glm::vec3 player_position, ClientNetworkManager&
 
     const Clock::time_point now = Clock::now();
     for (auto it = pending.begin(); it != pending.end();) {
-        if (now >= it->second) {
+        if (now - it->second >= std::chrono::seconds(runtime.retry_seconds)) {
             requests.push_front(it->first);
             it = pending.erase(it);
         } else {
             ++it;
         }
     }
-    while (!requests.empty() && pending.size() < 48) {
+    while (!requests.empty() && pending.size() < runtime.in_flight_requests) {
         if (!network.request_chunk(requests.front())) {
             break;
         }
-        pending.emplace(requests.front(), now + std::chrono::seconds(2));
+        pending.emplace(requests.front(), now);
         requests.pop_front();
     }
 }
@@ -187,7 +191,15 @@ void ClientChunkManager::mark_neighbors_dirty(glm::ivec3 position) {
 }
 
 void ClientChunkManager::update(glm::vec3 player_position) {
-    // Build one dirty chunk per update, starting with the nearest chunk.
+    for (int i = 0; i < runtime_settings().meshes_per_frame; ++i) {
+        if (!rebuild_nearest(player_position)) {
+            break;
+        }
+    }
+}
+
+bool ClientChunkManager::rebuild_nearest(glm::vec3 player_position) {
+    const int render_radius = runtime_settings().render_radius;
     auto nearest = chunks.end();
     float best_distance = std::numeric_limits<float>::infinity();
     for (auto entry = chunks.begin(); entry != chunks.end(); ++entry) {
@@ -214,9 +226,11 @@ void ClientChunkManager::update(glm::vec3 player_position) {
             best_distance = distance;
         }
     }
-    if (nearest != chunks.end()) {
-        rebuild_mesh(nearest->first, nearest->second);
+    if (nearest == chunks.end()) {
+        return false;
     }
+    rebuild_mesh(nearest->first, nearest->second);
+    return true;
 }
 
 void ClientChunkManager::rebuild_mesh(glm::ivec3 position, ClientChunk& chunk) {
@@ -281,6 +295,7 @@ void ClientChunkManager::release_meshes(const ClientChunk& chunk) {
 }
 
 std::size_t ClientChunkManager::submit_render_commands(const Frustum& frustum) const {
+    const int render_radius = runtime_settings().render_radius;
     std::size_t visible = 0;
     for (const bool transparent : {false, true}) {
         const Handle<Material> material = transparent ? transparent_material : opaque_material;

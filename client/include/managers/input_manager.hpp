@@ -37,11 +37,15 @@ public:
 
     void begin_frame();
     void reset_cursor();
-    void update_player(Player& player, float seconds) const;
+    void update_camera(Player& player) const;
+    void update_movement(Player& player, float seconds);
+    void clear_movement();
 
 private:
     std::array<ButtonState, GLFW_KEY_LAST + 1> keys{};
     std::array<ButtonState, GLFW_MOUSE_BUTTON_LAST + 1> buttons{};
+    // Preserve short taps until the next simulation tick.
+    std::array<bool, GLFW_KEY_LAST + 1> pending_movement{};
     glm::dvec2 cursor_pos{};
     glm::dvec2 cursor_delta{};
     glm::dvec2 scroll_delta{};

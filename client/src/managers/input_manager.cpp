@@ -1,4 +1,5 @@
 #include "managers/input_manager.hpp"
+#include "settings.hpp"
 
 #include <glm/geometric.hpp>
 #include <algorithm>
@@ -9,21 +10,31 @@ void InputManager::reset_cursor() {
     cursor_delta = {};
 }
 
-void InputManager::update_player(Player& player, float seconds) const {
-    constexpr float sensitivity = 0.0025f;
-    constexpr float speed = 12.0f;
+void InputManager::update_camera(Player& player) const {
+    if (cursor_delta == glm::dvec2(0.0)) {
+        return;
+    }
+    const float sensitivity = runtime_settings().mouse_sensitivity;
+    const float limit = runtime_settings().pitch_limit_radians;
     const glm::vec3& direction = player.direction;
     const float yaw = std::atan2(direction.x, -direction.z) + float(cursor_delta.x) * sensitivity;
-    const float pitch = std::clamp(std::asin(direction.y) - float(cursor_delta.y) * sensitivity,
-                                   -1.55f, 1.55f);
-    const glm::vec3 forward(std::sin(yaw), 0.0f, -std::cos(yaw));
-    const glm::vec3 right(-forward.z, 0.0f, forward.x);
-    player.direction = forward * std::cos(pitch) + glm::vec3(0, std::sin(pitch), 0);
+    const float pitch = std::clamp(std::asin(direction.y) - float(cursor_delta.y) * sensitivity, -limit, limit);
+    player.set_direction(yaw, pitch);
+}
 
-    const glm::vec3 movement = forward * float(keys[GLFW_KEY_W].held - keys[GLFW_KEY_S].held)
-                        + right * float(keys[GLFW_KEY_D].held - keys[GLFW_KEY_A].held);
+void InputManager::clear_movement() {
+    pending_movement.fill(false);
+}
+
+void InputManager::update_movement(Player& player, float seconds) {
+    const auto active = [this](int key) { return keys[key].held || pending_movement[key]; };
+    const glm::vec3 forward = glm::normalize(glm::vec3(player.direction.x, 0, player.direction.z));
+    const glm::vec3 right(-forward.z, 0.0f, forward.x);
+    const glm::vec3 movement = forward * float(active(GLFW_KEY_W) - active(GLFW_KEY_S))
+                        + right * float(active(GLFW_KEY_D) - active(GLFW_KEY_A));
+    clear_movement();
     if (glm::dot(movement, movement) > 0.0f) {
-        player.position += glm::normalize(movement) * speed * seconds;
+        player.position += glm::normalize(movement) * runtime_settings().move_speed * seconds;
     }
 }
 
@@ -32,6 +43,9 @@ void InputManager::on_key(int key, int action) {
         return;
     }
     keys[key].update(action);
+    if (action == GLFW_PRESS) {
+        pending_movement[key] = true;
+    }
 }
 
 void InputManager::on_button(int button, int action) {
