@@ -11,7 +11,10 @@
 #include <glm/ext/matrix_float4x4.hpp>
 #include <glm/ext/vector_float3.hpp>
 
-struct Camera {};
+struct Camera {
+    glm::mat4 view_projection{1.0f};
+    glm::vec3 position{};
+};
 
 class Renderer {
 public:

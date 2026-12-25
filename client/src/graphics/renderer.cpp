@@ -28,13 +28,14 @@ Handle<Material> Renderer::create_material(const Material& material){
     return resources.create_material(material);
 }
 
-void Renderer::begin_frame(const Camera& /*camera*/){
-    // TODO: set view projection matrix and camera position
+void Renderer::begin_frame(const Camera& camera){
+    view_projection = camera.view_projection;
+    camera_position = camera.position;
 
     // OpenGL state may have changed outside the renderer since the previous frame.
     state_cache.invalidate();
     state_cache.set_depth_write(true);
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClearColor(0.48f, 0.73f, 0.96f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
@@ -71,6 +72,7 @@ void Renderer::draw(const RenderCommand& command){
     state_cache.apply_pipeline(material->pipeline);
 
     shader->set_uniform("view_projection", view_projection);
+    shader->set_uniform("model", command.transform);
     shader->set_uniform("camera_position", camera_position);
     mesh->draw();
 }
