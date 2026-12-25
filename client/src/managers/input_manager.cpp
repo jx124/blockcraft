@@ -1,5 +1,32 @@
 #include "managers/input_manager.hpp"
 
+#include <glm/geometric.hpp>
+#include <algorithm>
+#include <cmath>
+
+void InputManager::reset_cursor() {
+    cursor_initialized = false;
+    cursor_delta = {};
+}
+
+void InputManager::update_player(Player& player, float seconds) const {
+    constexpr float sensitivity = 0.0025f;
+    constexpr float speed = 12.0f;
+    const glm::vec3& direction = player.direction;
+    const float yaw = std::atan2(direction.x, -direction.z) + float(cursor_delta.x) * sensitivity;
+    const float pitch = std::clamp(std::asin(direction.y) - float(cursor_delta.y) * sensitivity,
+                                   -1.55f, 1.55f);
+    const glm::vec3 forward(std::sin(yaw), 0.0f, -std::cos(yaw));
+    const glm::vec3 right(-forward.z, 0.0f, forward.x);
+    player.direction = forward * std::cos(pitch) + glm::vec3(0, std::sin(pitch), 0);
+
+    const glm::vec3 movement = forward * float(keys[GLFW_KEY_W].held - keys[GLFW_KEY_S].held)
+                        + right * float(keys[GLFW_KEY_D].held - keys[GLFW_KEY_A].held);
+    if (glm::dot(movement, movement) > 0.0f) {
+        player.position += glm::normalize(movement) * speed * seconds;
+    }
+}
+
 void InputManager::on_key(int key, int action) {
     if (key < 0 || key > GLFW_KEY_LAST) {
         return;

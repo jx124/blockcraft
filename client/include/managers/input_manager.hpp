@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GLFW/glfw3.h"
+#include "world/player.hpp"
 
 #include <array>
 #include <glm/ext/vector_double2.hpp>
@@ -35,6 +36,8 @@ public:
     const glm::dvec2& get_scroll_delta();
 
     void begin_frame();
+    void reset_cursor();
+    void update_player(Player& player, float seconds) const;
 
 private:
     std::array<ButtonState, GLFW_KEY_LAST + 1> keys{};

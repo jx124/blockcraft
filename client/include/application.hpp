@@ -6,6 +6,7 @@
 #include "ui/debug_ui.hpp"
 #include "ui/imgui_layer.hpp"
 #include "managers/client_network_manager.hpp"
+#include "world/player.hpp"
 
 class Application {
 public:
@@ -22,4 +23,5 @@ private:
     DebugUI debug;
     DebugStats stats;
     ClientNetworkManager network;
+    Player player;
 };
