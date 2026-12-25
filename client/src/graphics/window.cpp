@@ -24,7 +24,6 @@ Window::Window(int width, int height, std::string title, InputManager& input)
     glfwMakeContextCurrent(window_ptr);
     glfwSetWindowUserPointer(window_ptr, this);
 
-    glfwSetFramebufferSizeCallback(window_ptr, framebuffer_size_callback);
     glfwSetKeyCallback(window_ptr, key_callback);
     glfwSetMouseButtonCallback(window_ptr, mouse_button_callback);
     glfwSetCursorPosCallback(window_ptr, cursor_position_callback);
@@ -33,6 +32,11 @@ Window::Window(int width, int height, std::string title, InputManager& input)
     if (!gladLoadGL(glfwGetProcAddress)) {
         throw std::runtime_error("Failed to initialize GLAD");
     }
+
+    glfwSetFramebufferSizeCallback(window_ptr, framebuffer_size_callback);
+    int framebuffer_width, framebuffer_height;
+    glfwGetFramebufferSize(window_ptr, &framebuffer_width, &framebuffer_height);
+    glViewport(0, 0, framebuffer_width, framebuffer_height);
 }
 
 Window::~Window() {

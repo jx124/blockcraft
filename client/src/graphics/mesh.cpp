@@ -54,6 +54,9 @@ Mesh::Mesh(const MeshData& data)
 }
 
 Mesh::~Mesh() {
+    if (VAO == 0 && VBO == 0 && EBO == 0) {
+        return;
+    }
     LOG_DEBUG("Destroying Mesh VAO {}, VBO {}, EBO {}", VAO, VBO, EBO);
     glDeleteVertexArrays(1, &VAO);
     glDeleteBuffers(1, &VBO);
