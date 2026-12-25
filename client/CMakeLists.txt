@@ -79,6 +79,7 @@ add_executable(game_client
     src/graphics/shader.cpp
     src/graphics/texture.cpp
     src/graphics/window.cpp
+    src/managers/client_chunk_manager.cpp
     src/managers/client_network_manager.cpp
     src/managers/input_manager.cpp
     src/managers/resource_manager.cpp

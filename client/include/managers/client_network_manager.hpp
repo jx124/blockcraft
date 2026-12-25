@@ -2,21 +2,21 @@
 
 #include "zmq.hpp"
 
-#include <deque>
+#include "world/chunk_data.hpp"
+
 #include <string>
+
+class ClientChunkManager;
 
 class ClientNetworkManager {
 public:
     ClientNetworkManager();
 
     void connect(std::string host);
-    void poll();
-    void enqueue(std::string msg);
+    void poll(ClientChunkManager& chunks);
+    bool request_chunk(glm::ivec3 position);
 
 private:
     zmq::context_t context;
     zmq::socket_t socket;
-    zmq::pollitem_t pollitem;
-    std::deque<std::string> incoming_queue{};
-    std::deque<std::string> outgoing_queue{};
 };

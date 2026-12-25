@@ -2,15 +2,14 @@
 
 #include "utility/log.hpp"
 
-#include <chrono>
+#include "managers/client_chunk_manager.hpp"
+#include "world/chunk_protocol.hpp"
 
 ClientNetworkManager::ClientNetworkManager()
         : context(1), socket(context, zmq::socket_type::dealer) {
 
-    socket.set(zmq::sockopt::routing_id, "client 1");
     socket.set(zmq::sockopt::linger, 0);     // close socket immediately even with queued messages
     socket.set(zmq::sockopt::immediate, 1);  // do not internally queue messages to be sent
-    pollitem = { socket, 0, ZMQ_POLLIN, 0 };
 }
 
 void ClientNetworkManager::connect(std::string host) {
@@ -18,30 +17,22 @@ void ClientNetworkManager::connect(std::string host) {
     socket.connect(host);
 }
 
-void ClientNetworkManager::poll() {
-    while (!outgoing_queue.empty()) {
-        const std::string& msg = outgoing_queue.front();
-        LOG_TRACE("Sent: {}", msg);
-
-        auto result = socket.send(zmq::buffer(msg), zmq::send_flags::dontwait);
-        if (!result) {
-            // TODO: error handling
-            LOG_ERROR("Failed to send: {}", msg);
-        }
-        outgoing_queue.pop_front();
-    }
-
-    zmq::poll(&pollitem, 1, std::chrono::milliseconds(0));
-
-    if (pollitem.revents & ZMQ_POLLIN) {
-        zmq::message_t reply;
-
-        while(socket.recv(reply, zmq::recv_flags::dontwait)) {
-            LOG_TRACE("Received: {}", reply.to_string());
-        }
-    }
+bool ClientNetworkManager::request_chunk(glm::ivec3 position) {
+    const std::string request = chunk_protocol::request(position);
+    return socket.send(zmq::buffer(request), zmq::send_flags::dontwait).has_value();
 }
 
-void ClientNetworkManager::enqueue(std::string msg) {
-    outgoing_queue.push_back(std::move(msg));
+void ClientNetworkManager::poll(ClientChunkManager& chunks) {
+    for (int i = 0; i < 32; ++i) {
+        zmq::message_t message;
+        if (!socket.recv(message, zmq::recv_flags::dontwait)) {
+            break;
+        }
+        glm::ivec3 position{};
+        uint64_t revision{};
+        ChunkData data;
+        if (chunk_protocol::read_snapshot(message.to_string_view(), position, revision, data)) {
+            chunks.receive_snapshot(position, std::move(data), revision);
+        }
+    }
 }
