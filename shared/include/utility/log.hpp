@@ -29,7 +29,7 @@ inline constexpr std::string_view bold_red = "\033[1;31m";
 } // namespace color
 
 constexpr std::string_view filename(std::string_view path) {
-    const auto pos = path.find_last_of("/\\");
+    const std::string_view::size_type pos = path.find_last_of("/\\");
 
     return pos == std::string_view::npos
         ? path

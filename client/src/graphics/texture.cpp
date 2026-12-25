@@ -15,7 +15,7 @@
 ImageData::ImageData(const std::filesystem::path& path) {
     int channels;
 
-    auto* raw = stbi_load(
+    stbi_uc* raw = stbi_load(
         path.string().c_str(),
         &width,
         &height,

@@ -137,7 +137,7 @@ bool Shader::link(GLuint vertex_shader, GLuint fragment_shader) {
 }
 
 GLint Shader::uniform_location(const std::string& name) const {
-    auto [entry, inserted] = uniform_locations.try_emplace(name, -1);
+    const auto [entry, inserted] = uniform_locations.try_emplace(name, -1);
     if (inserted) {
         entry->second = glGetUniformLocation(id, name.c_str());
     }
