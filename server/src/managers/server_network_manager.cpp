@@ -3,6 +3,9 @@
 #include "utility/log.hpp"
 
 #include "zmq_addon.hpp"
+#include "world/chunk_protocol.hpp"
+#include <algorithm>
+#include <array>
 
 ServerNetworkManager::ServerNetworkManager(std::string address)
         : context(1), socket(context, zmq::socket_type::router) {
@@ -14,52 +17,51 @@ ServerNetworkManager::ServerNetworkManager(std::string address)
     LOG_INFO("Server started on {}", address);
 }
 
-void ServerNetworkManager::poll() {
-    zmq::poll(&pollitem, 1, std::chrono::milliseconds(10));
-
-    if (pollitem.revents & ZMQ_POLLIN) {
-        std::vector<zmq::message_t> frames;
-
-        while (true) {
-            auto received = zmq::recv_multipart(
-                socket,
-                std::back_inserter(frames),
-                zmq::recv_flags::dontwait
-            );
-
-            if (!received) {
-                break;
-            }
-
-            // ROUTER receives [client identity][payload].
-            if (frames.size() != 2) {
-                continue;
-            }
-
-            LOG_TRACE("Received from {}: {}", frames[0].to_string(), frames[1].to_string());
-
-            frames[1] = zmq::message_t("reply " + frames[1].to_string());
-
-            try {
-                auto sent = zmq::send_multipart(
-                    socket,
-                    frames,
-                    zmq::send_flags::dontwait
-                );
-
-                if (!sent) {
-                    LOG_ERROR("Client queue full");
-                }
-            } catch (const zmq::error_t& e) {
-                LOG_ERROR("Send failed: {}", e.what());
-            }
-
-            frames.clear();
+void ServerNetworkManager::send_snapshot(const std::string& identity, const std::string& payload) {
+    const std::array<zmq::const_buffer, 2> frames{zmq::buffer(identity), zmq::buffer(payload)};
+    try {
+        if (!zmq::send_multipart(socket, frames, zmq::send_flags::dontwait)) {
+            LOG_ERROR("Client queue full");
         }
-
+    } catch (const zmq::error_t& e) {
+        LOG_ERROR("Send failed: {}", e.what());
     }
 }
 
-void ServerNetworkManager::enqueue(std::string msg) {
-    outgoing_queue.push_back(std::move(msg));
+void ServerNetworkManager::poll(ServerChunkManager& chunks) {
+    for (auto it = waiting.begin(); it != waiting.end();) {
+        const ServerChunk* chunk = chunks.find_chunk(it->first);
+        if (!chunk) {
+            ++it;
+            continue;
+        }
+        const std::string payload = chunk_protocol::snapshot(it->first, chunk->revision, chunk->data);
+        for (const auto& identity : it->second) {
+            send_snapshot(identity, payload);
+        }
+        chunks.unload_chunk(it->first);
+        it = waiting.erase(it);
+    }
+
+    zmq::poll(&pollitem, 1, std::chrono::milliseconds(waiting.empty() ? 10 : 1));
+    for (int i = 0; i < 128 && (pollitem.revents & ZMQ_POLLIN); ++i) {
+        std::vector<zmq::message_t> frames;
+        if (!zmq::recv_multipart(socket, std::back_inserter(frames), zmq::recv_flags::dontwait)) {
+            break;
+        }
+        if (frames.size() != 2) {
+            continue;
+        }
+        const std::string identity = frames[0].to_string();
+        glm::ivec3 position{};
+        if (!chunk_protocol::read_request(frames[1].to_string_view(), position)) {
+            continue;
+        }
+        if (chunks.request_chunk(position)) {
+            std::vector<std::string>& clients = waiting[position];
+            if (std::find(clients.begin(), clients.end(), identity) == clients.end()) {
+                clients.push_back(identity);
+            }
+        }
+    }
 }

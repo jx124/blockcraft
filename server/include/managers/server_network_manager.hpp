@@ -1,21 +1,22 @@
 #pragma once
 
 #include "zmq.hpp"
+#include "managers/server_chunk_manager.hpp"
 
-#include <deque>
 #include <string>
+#include <unordered_map>
+#include <vector>
 
 class ServerNetworkManager {
 public:
     ServerNetworkManager(std::string address);
 
-    void poll();
-    void enqueue(std::string msg);
+    void poll(ServerChunkManager& chunks);
 
 private:
     zmq::context_t context;
     zmq::socket_t socket;
     zmq::pollitem_t pollitem;
-    std::deque<std::string> incoming_queue{};
-    std::deque<std::string> outgoing_queue{};
+    void send_snapshot(const std::string& identity, const std::string& payload);
+    std::unordered_map<glm::ivec3, std::vector<std::string>, ChunkPositionHash> waiting;
 };

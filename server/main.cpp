@@ -1,11 +1,12 @@
+#include "managers/server_chunk_manager.hpp"
 #include "managers/server_network_manager.hpp"
 
 int main() {
-    using namespace std::chrono_literals;
-
     ServerNetworkManager network("tcp://*:5555");
+    ServerChunkManager chunks;
 
     while (true) {
-        network.poll();
+        chunks.update();
+        network.poll(chunks);
     }
 }
